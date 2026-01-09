@@ -36,9 +36,12 @@ const CameraController = () => {
 };
 
 const App = () => {
+
+const isMobile = window.innerWidth <= 768;
+
   return (
     <>
-      <UI />
+      {!isMobile && <UI />}
       <div style={{ position: "absolute", top: 0, left: 0 }}>
         <Canvas shadows camera={{ position: [0, 1, 5] }}>
           {/* <Stats/> */}

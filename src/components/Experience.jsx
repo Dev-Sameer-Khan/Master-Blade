@@ -1,25 +1,33 @@
-import React from "react";
+import React, { useRef } from "react";
 import { Model } from "./Model";
 import { Environment, MeshReflectorMaterial } from "@react-three/drei";
-import { useState } from "react";
-import { useEffect } from "react";
+import { useFrame } from "@react-three/fiber";
+import * as THREE from "three";
 
 const Experience = () => {
 
-  const [lightPos, setLightPos] = useState([0, 0, 0]);
-    // Use React state and effect to update light position based on mouse
-    useEffect(() => {
-      const handleMouseMove = (e) => {
-        // calculate normalized mouse positions (-1 to 1)
-        const x = (e.clientX / window.innerWidth) * 2 - 1;
-        const y = -(e.clientY / window.innerHeight) * 2 + 1;
-        // map to scene space, eg: [-2, 2] horizontally, [0,2] vertically
-        setLightPos([x  *2, y *2, 0]);
-      };
-      window.addEventListener("mousemove", handleMouseMove);
-      return () => window.removeEventListener("mousemove", handleMouseMove);
-    }, []);
+  const lightRef = useRef();
 
+  useFrame((state) => {
+    // Check if lightRef.current exists
+    if (lightRef.current) {
+      // 1. Get mouse coordinates (-1 to +1 range)
+      const { x, y } = state.mouse;
+
+      // 2. Smoothly interpolate (Lerp) the position
+      // We target x*10 and y*10 to move it further in 3D space
+      lightRef.current.position.x = THREE.MathUtils.lerp(
+        lightRef.current.position.x,
+        x * 2,
+        0.1
+      );
+      lightRef.current.position.y = THREE.MathUtils.lerp(
+        lightRef.current.position.y,
+        y * 2,
+        0.1
+      );
+    }
+  });
 
   return (
     <>
@@ -34,7 +42,7 @@ const Experience = () => {
           <meshBasicMaterial color={"red"} toneMapped={false} />
         </mesh>
       </Environment>
-      <pointLight position={lightPos} intensity={1}/>
+      <pointLight ref={lightRef} intensity={1} />
       <ambientLight intensity={0.2} />
       <Model
         scale={0.025}
